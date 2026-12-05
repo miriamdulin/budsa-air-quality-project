@@ -105,29 +105,18 @@ cleaned_merge.drop_duplicates(subset="BBL")
 
 print(cleaned_merge.shape)
 
-final_merge_1 = cleaned_merge.iloc[:50000]
-final_merge_2 = cleaned_merge.iloc[50000:]
 
 import geopandas as gpd
 from shapely.geometry import Point, Polygon
 
-gdf_1 = gpd.GeoDataFrame(final_merge_1, geometry=[Point(xy) for xy in zip(final_merge_1['longitude'], final_merge_1['latitude'])])
+gdf = gpd.GeoDataFrame(cleaned_merge, geometry=[Point(xy) for xy in zip(cleaned_merge['longitude'], cleaned_merge['latitude'])])
 
-geojson_str_1 = gdf_1.to_json()
+geojson_str = gdf.to_json()
 
-with open("ceqr_1.geojson", "w") as f:
-    f.write(geojson_str_1)
+with open("ceqr.geojson", "w") as f:
+    f.write(geojson_str)
 
-print("Points written to ceqr_1.geojson")
-
-gdf_2 = gpd.GeoDataFrame(final_merge_2, geometry=[Point(xy) for xy in zip(final_merge_2['longitude'], final_merge_2['latitude'])])
-
-geojson_str_2 = gdf_2.to_json()
-
-with open("ceqr_2.geojson", "w") as f:
-    f.write(geojson_str_2)
-
-print("Points written to ceqr_2.geojson")
+print("Points written to ceqr.geojson")
 
 tax_lots = pd.read_csv(path + "TAX_LOT_POLYGON.csv")
 
@@ -147,38 +136,14 @@ for _, row in merged_geometry.iterrows():
 
 merged_geometry["geometry"] = polygons
 
-merged_geometry_1 = merged_geometry[:30000]
+gpd_tax_lots = gpd.GeoDataFrame(merged_geometry, geometry=merged_geometry["geometry"])
 
-merged_geometry_2 = merged_geometry[30000:65000]
+geojson_shapes_str = gpd_tax_lots.to_json()
 
-merged_geometry_3 = merged_geometry[65000:]
-
-gpd_tax_lots_1 = gpd.GeoDataFrame(merged_geometry_1, geometry=merged_geometry_1["geometry"])
-
-geojson_shapes_str = gpd_tax_lots_1.to_json()
-
-with open("ceqr_shapes_1.geojson", "w") as f:
+with open("ceqr_shapes.geojson", "w") as f:
     f.write(geojson_shapes_str)
 
-print("Tax lot shapefiles written to ceqr_shapes_1.json")
-
-gpd_tax_lots_2 = gpd.GeoDataFrame(merged_geometry_2, geometry=merged_geometry_2["geometry"])
-
-geojson_shapes_str = gpd_tax_lots_1.to_json()
-
-with open("ceqr_shapes_2.geojson", "w") as f:
-    f.write(geojson_shapes_str)
-
-print("Tax lot shapefiles written to ceqr_shapes_2.json")
-
-gpd_tax_lots_3 = gpd.GeoDataFrame(merged_geometry_3, geometry=merged_geometry_3["geometry"])
-
-geojson_shapes_str = gpd_tax_lots_3.to_json()
-
-with open("ceqr_shapes_3.geojson", "w") as f:
-    f.write(geojson_shapes_str)
-
-print("Tax lot shapefiles written to ceqr_shapes_3.json")
+print("Tax lot shapefiles written to ceqr_shapes.json")
 
 cats = cats.dropna(subset="longitude")
 
@@ -190,8 +155,9 @@ with open("cats.geojson", "w") as f:
     f.write(cats_str)
 
 lion_path = Path(path) / "nyc_lion14d" / "lion.gdb"
-if lion_path.is_dir():
-    traffic = pd.read_csv(path + "traffic.csv", thousands=",")
+traffic_path = Path(path) / "traffic.csv"
+if lion_path.is_dir() and traffic_path.is_file():
+    traffic = pd.read_csv(traffic_path, thousands=",")
     traffic["Vol"] = pd.to_numeric(traffic["Vol"])
     traffic["SegmentID"] = pd.to_numeric(traffic["SegmentID"])
     traffic_vols = traffic[["SegmentID", "Vol"]].groupby("SegmentID").mean()
@@ -205,6 +171,6 @@ if lion_path.is_dir():
     with open("traffic.geojson", "w") as f:
         f.write(traffic_gdf.to_json())
 else:
-    print(f"Skipping traffic overlay generation. Missing {lion_path}.")
+    print(f"Skipping traffic overlay generation. Both {traffic_path} and {lion_path} are required.")
 
 cleaned_merge.to_csv("merged_CEQR.csv")
