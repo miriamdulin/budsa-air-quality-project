@@ -13,4 +13,4 @@
 **CEQR_Project_Info.csv**: From NYC Open Data
 
 
-The files already contain the geojson data needed to run the map, but the scripts "cleaning.py" and "tree_cleaning.py" will generate them. 
+Run `cleaning.py` and `tree_cleaning.py` from `web_map/data_cleaning/` to generate the map layers. The traffic overlay is optional. To generate it, place `traffic.csv` and `nyc_lion14d/lion.gdb` in `data/`. If the geodatabase is missing, `cleaning.py` skips traffic generation.

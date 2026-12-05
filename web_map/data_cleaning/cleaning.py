@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 import geopandas as gpd
 
@@ -9,7 +11,6 @@ zap = pd.read_csv(path + "Zoning_Application_Portal_(ZAP).csv")
 ceqr_info = pd.read_csv(path + "CEQR_Project_Info.csv")
 ceqr_milestones = pd.read_csv(path + "CEQR_Project_Milestones.csv")
 cats = pd.read_csv(path + "CATS.csv")
-traffic = pd.read_csv(path + "traffic.csv", thousands=",")
 
 
 # Boiler permits
@@ -188,30 +189,22 @@ cats_str = cats_gdf.to_json()
 with open("cats.geojson", "w") as f:
     f.write(cats_str)
 
-traffic["Vol"] = pd.to_numeric(traffic["Vol"])
+lion_path = Path(path) / "nyc_lion14d" / "lion.gdb"
+if lion_path.is_dir():
+    traffic = pd.read_csv(path + "traffic.csv", thousands=",")
+    traffic["Vol"] = pd.to_numeric(traffic["Vol"])
+    traffic["SegmentID"] = pd.to_numeric(traffic["SegmentID"])
+    traffic_vols = traffic[["SegmentID", "Vol"]].groupby("SegmentID").mean()
 
-traffic_vols = traffic[["SegmentID", "Vol"]].groupby("SegmentID").mean()
+    lion = gpd.read_file(filename=lion_path, layer="lion")
+    lion = lion[["SegmentID", "geometry"]].to_crs("EPSG:4326")
+    lion["SegmentID"] = pd.to_numeric(lion["SegmentID"])
 
-lion = gpd.read_file(filename=path + "nyc_lion14d/lion.gdb", layer="lion")
-
-lion = lion[["SegmentID", "geometry"]]
-
-lion = lion.to_crs("EPSG:4326")
-
-
-lion["SegmentID"] = pd.to_numeric(lion["SegmentID"])
-traffic["SegmentID"] = pd.to_numeric(traffic["SegmentID"])
-
-
-traffic_segments = pd.merge(traffic_vols, lion, on="SegmentID")
-
-traffic_segments = traffic_segments.rename({"Vol_x" : "vol"})
-
-traffic_gdf = gpd.GeoDataFrame(traffic_segments, geometry=traffic_segments["geometry"])
-
-traffic_str = traffic_gdf.to_json()
-
-with open("traffic.geojson", "w") as f:
-    f.write(traffic_str)
+    traffic_segments = pd.merge(traffic_vols, lion, on="SegmentID")
+    traffic_gdf = gpd.GeoDataFrame(traffic_segments, geometry="geometry")
+    with open("traffic.geojson", "w") as f:
+        f.write(traffic_gdf.to_json())
+else:
+    print(f"Skipping traffic overlay generation. Missing {lion_path}.")
 
 cleaned_merge.to_csv("merged_CEQR.csv")

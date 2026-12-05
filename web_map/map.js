@@ -227,30 +227,6 @@ map.on("load", async () => {
     },
   });
 
-   map.addSource("traffic", {
-    type: "geojson",
-    data: "https://ebjkcnxggyaiututphip.supabase.co/storage/v1/object/public/ceqr_data/traffic.geojson",
-  });
-
-  map.addLayer({
-    id: "traffic",
-    type: "line",
-    source: "traffic",
-    layout: { visibility: "none" },
-    paint: {
-      "line-width": 3,
-      "line-color": [
-        "interpolate",
-      ["linear"],
-      ["get", "Vol"],
-      50, "#1e00ff",
-      100, "#7300ff",
-      600, "#ee00ff",
-      1000, "#d7191c"
-    ]
-    },
-  });
-
   // Plot each project as 1 circle
   map.addLayer({
     id: "ceqr-1",
@@ -285,6 +261,40 @@ map.on("load", async () => {
       showZoom: true,
     }),
   );
+
+  const trafficUrls = [
+    "data_cleaning/traffic.geojson",
+    "https://ebjkcnxggyaiututphip.supabase.co/storage/v1/object/public/ceqr_data/traffic.geojson",
+  ];
+  for (const trafficUrl of trafficUrls) {
+    const response = await fetch(trafficUrl, { method: "HEAD" }).catch(() => null);
+    if (!response?.ok) continue;
+    map.addSource("traffic", {
+      type: "geojson",
+      data: trafficUrl,
+    });
+
+    map.addLayer({
+      id: "traffic",
+      type: "line",
+      source: "traffic",
+      layout: { visibility: "none" },
+      paint: {
+        "line-width": 3,
+        "line-color": [
+          "interpolate",
+          ["linear"],
+          ["get", "Vol"],
+          50, "#1e00ff",
+          100, "#7300ff",
+          600, "#ee00ff",
+          1000, "#d7191c",
+        ],
+      },
+    });
+    document.getElementById("traffic-option").hidden = false;
+    break;
+  }
 });
 
 function ceqrClick(e) {
@@ -417,8 +427,10 @@ map.on("zoom", () => {
     map.setLayoutProperty("cats", "visibility", "none");
     document.getElementById("cats").checked = false;
 
-    map.setLayoutProperty("traffic", "visibility", "none");
-    document.getElementById("traffic").checked = false;
+    if (map.getLayer("traffic")) {
+      map.setLayoutProperty("traffic", "visibility", "none");
+      document.getElementById("traffic").checked = false;
+    }
 
     map.setLayoutProperty("ceqr_shapes-1", "visibility", "none");
     map.setLayoutProperty("ceqr_shapes-2", "visibility", "none");
