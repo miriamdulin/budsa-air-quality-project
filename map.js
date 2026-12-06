@@ -6,7 +6,7 @@ maplibregl.addProtocol('pmtiles', protocol.tile);
 
 
 const trappaData = fetch(
-  "https://ebjkcnxggyaiututphip.supabase.co/storage/v1/object/public/ceqr_data/traffic_no_pdf.json"
+  "Data/traffic_no_pdf.json"
 )
   .then(response => response.ok ? response.json() : [])
   .then(records => Array.isArray(records) ? records : [])
@@ -144,19 +144,19 @@ map.on("load", async () => {
   // Tax lots
   map.addSource("ceqr_shapes", {
     type: "vector",
-    url: "pmtiles://https://ebjkcnxggyaiututphip.supabase.co/storage/v1/object/public/ceqr_data/ceqr_shapes.pmtiles"
+    url: "pmtiles://Data/ceqr_shapes.pmtiles"
   });
 
   // Trees
    map.addSource("trees", {
     type: "vector",
-    url: "pmtiles://https://ebjkcnxggyaiututphip.supabase.co/storage/v1/object/public/ceqr_data/trees.pmtiles",
+    url: "pmtiles://Data/trees.pmtiles",
   });
 
   // Boiler permits
   map.addSource("cats", {
     type: "vector",
-    url: "pmtiles://https://ebjkcnxggyaiututphip.supabase.co/storage/v1/object/public/ceqr_data/cats.pmtiles",
+    url: "pmtiles://Data/cats.pmtiles",
   });
 
   // CEQR projects
@@ -240,8 +240,7 @@ map.on("load", async () => {
   );
 
   const trafficUrls = [
-    "web_map/data_cleaning/traffic.geojson",
-    "https://ebjkcnxggyaiututphip.supabase.co/storage/v1/object/public/ceqr_data/traffic.geojson",
+    "Data/traffic.geojson",
   ];
   for (const trafficUrl of trafficUrls) {
     const response = await fetch(trafficUrl, { method: "HEAD" }).catch(() => null);
@@ -409,7 +408,7 @@ async function showProject(feature) {
     `);
   });
 
-   fetch("https://ebjkcnxggyaiututphip.supabase.co/storage/v1/object/public/ceqr_data/pm25_concentrations.json")
+   fetch("Data/pm25_concentrations.json")
     .then(response => response.ok ? response.json() : [])
     .then(projects => {
       const project = projects.find(item => item[ceqr])?.[ceqr] ?? {};
