@@ -287,10 +287,12 @@ body {
   vertical-align: top;
   white-space: normal;
   overflow-wrap: anywhere;
+  max-width: 36%;
+  min-width: 26%;
 }
 
 #data thead th:first-child {
-  width: 36%;
+  min-width: 36%;
 }
 
 #data .pm25-prediction-row {
@@ -305,3 +307,4 @@ body {
 #filters button[aria-pressed="true"] .filter-check {
   display: inline;
 }
+

@@ -398,10 +398,10 @@ async function showProject(feature) {
           <tr>
             <th scope="col">Air Quality Factor</th>
             <th scope="col">Before</th>
-            <th scope="col">Before percentile</th>
+            <th scope="col">Before Percentile</th>
             ${hasAfter ? `
               <th scope="col">After</th>
-              <th scope="col">After percentile</th>
+              <th scope="col">After Percentile</th>
             ` : ""}
           </tr>
         </thead>
