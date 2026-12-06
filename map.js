@@ -352,7 +352,6 @@ async function showProject(feature) {
 
   document.getElementById("info").innerHTML = `
     <h1>${projectName}</h1>
-    ${properties.URL ? `<p><a href="${escapeProjectText(properties.URL)}">Link</a></p>` : ""}
     ${properties.milestone_name ? `<p><b>Milestone Name: </b>${escapeProjectText(properties.milestone_name)}</p>` : ""}
     ${properties.date ? `<p><b>Date: </b>${escapeProjectText(properties.date)}</p>` : ""}
     ${properties.project_description ? `
