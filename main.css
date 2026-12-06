@@ -131,6 +131,20 @@ h3, h4 {
   text-align: center;
 }
 
+.project-choices {
+  display: grid;
+  gap: 6px;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.project-choices button {
+  display: block;
+  height: auto;
+  padding: 4px 8px;
+  text-align: left;
+}
+
 .status {
   border-radius: 15px;
   width: 50%;
@@ -247,4 +261,47 @@ td {
 #show-trappa {
   display: none;
   text-align: right;
+}
+
+body {
+  position: relative;
+}
+
+#data {
+  grid-area: map;
+  box-sizing: border-box;
+  max-width: 40.25%;
+  max-height: calc(100% - 20px);
+  overflow: auto;
+}
+
+#data table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+#data th,
+#data td {
+  padding: 2px 4px;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#data thead th:first-child {
+  width: 36%;
+}
+
+#data .pm25-prediction-row {
+  font-weight: bold;
+}
+
+#filters .filter-check {
+  display: none;
+  margin-left: 0.35em;
+}
+
+#filters button[aria-pressed="true"] .filter-check {
+  display: inline;
 }
